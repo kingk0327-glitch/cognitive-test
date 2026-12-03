@@ -1,0 +1,456 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>成人綜合認知能力測驗 V1.4</title><style> *{box-sizing:border-box}body{margin:0;background:#edf1f4;color:#203040;font:16px/1.65 system-ui,sans-serif}main{max-width:780px;margin:30px auto;padding:24px;background:white;border-radius:16px}h1{font-size:26px}h2{font-size:21px}small,.muted{color:#536579}button,input,select{font:inherit}input,select{padding:10px;border:1px solid #aab7c4;border-radius:6px;max-width:100%}label{display:block;margin:12px 0}button{background:#234e69;color:white;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;margin:5px 4px 5px 0}button:disabled{opacity:.4;cursor:default}.option{display:block;width:100%;text-align:left;background:#f0f4f7;color:#203040;border:1px solid #c4d0d9}.option.selected{background:#dcebf4;border:2px solid #234e69;font-weight:600}.nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}.option:focus{outline:3px solid #668ba6}progress{width:100%;accent-color:#234e69}pre{font-size:24px;line-height:1.3;white-space:pre-wrap}table{width:100%;border-collapse:collapse}td,th{padding:8px;text-align:left;border-bottom:1px solid #ddd}svg{max-width:100%;height:auto} @media(max-width:600px){main{margin:0;border-radius:0;padding:18px}}</style><main id="app"></main><script>
+const CONFIG={endpoint:"https://script.google.com/macros/s/AKfycbzPWTf-v58lJhvoTp7erTP0mjt7RyhM-XxtHTbk6wxGdFXeqJczg5QdmckxxjF3Mc2ZWQ/exec",owner:"尚未設定",contact:"尚未設定",retention:"尚未設定"};
+const bank=[
+  {
+    "q": "溫度計之於溫度，如同天平之於何者？",
+    "o": [
+      "長度",
+      "質量",
+      "速度",
+      "時間"
+    ],
+    "a": 1,
+    "e": "兩者皆為測量工具與被測量物理量的關係。"
+  },
+  {
+    "q": "何者與其餘三者的概念層級不同？",
+    "o": [
+      "松樹",
+      "榕樹",
+      "植物",
+      "樟樹"
+    ],
+    "a": 2,
+    "e": "植物是上位類別。"
+  },
+  {
+    "q": "「必要條件」最接近何種意思？",
+    "o": [
+      "有它必定成功",
+      "沒有它便不能成立",
+      "它與結果無關",
+      "它是唯一原因"
+    ],
+    "a": 1,
+    "e": "必要不等於充分。"
+  },
+  {
+    "q": "草稿之於定稿，如同原型之於何者？",
+    "o": [
+      "材料",
+      "工具",
+      "測量",
+      "成品"
+    ],
+    "a": 3,
+    "e": "皆為初步版本與完成版本。"
+  },
+  {
+    "q": "何者最能表達「證據不足不等於命題為假」？",
+    "o": [
+      "尚未證實不代表已被否證",
+      "所有命題都是真的",
+      "沒有證據就必然為假",
+      "證據永遠無用"
+    ],
+    "a": 0,
+    "e": "未證實與否證不同。"
+  },
+  {
+    "q": "兩個人對同一事件有不同描述，最合理的結論是？",
+    "o": [
+      "兩人必然說謊",
+      "事件不存在",
+      "需比較觀察條件與證據",
+      "較長的描述必然正確"
+    ],
+    "a": 2,
+    "e": "不同觀察條件可能產生不同描述。"
+  },
+  {
+    "q": "箭頭 ↑ 順時針旋轉90度，再逆時針旋轉180度，結果？",
+    "o": [
+      "↑",
+      "→",
+      "↓",
+      "←"
+    ],
+    "a": 3,
+    "e": "淨旋轉逆時針90度。"
+  },
+  {
+    "q": "方格座標向右為x正、向上為y正。點(2,1)繞原點逆時針90度後？",
+    "o": [
+      "(-1,2)",
+      "(1,-2)",
+      "(-2,1)",
+      "(2,-1)"
+    ],
+    "a": 0,
+    "e": "旋轉公式為(-y,x)。"
+  },
+  {
+    "q": "3×3×3小立方體組成大立方體，外表全塗色。恰有兩面塗色者幾個？",
+    "o": [
+      "8",
+      "12",
+      "18",
+      "24"
+    ],
+    "a": 1,
+    "e": "12條邊各有1個非角落小立方體。"
+  },
+  {
+    "q": "將圖形左右鏡射（沿垂直軸）：↗ ● □。結果？",
+    "o": [
+      "↖ ● □",
+      "□ ● ↗",
+      "□ ● ↖",
+      "↙ ● □"
+    ],
+    "a": 2,
+    "e": "順序反轉且箭頭左右翻轉。"
+  },
+  {
+    "q": "以下展開圖折成立方體，與 C 相對的是？",
+    "o": [
+      "A",
+      "B",
+      "E",
+      "F"
+    ],
+    "a": 2,
+    "e": "B、C、D、E形成側面環帶，C與E相對。",
+    "visual": "net"
+  },
+  {
+    "q": "4×4×4大立方體外表塗色，完全沒有塗色的小立方體有幾個？",
+    "o": [
+      "4",
+      "8",
+      "16",
+      "24"
+    ],
+    "a": 1,
+    "e": "內部為2×2×2。"
+  },
+  {
+    "q": "一張紙對折一次，在不靠摺線或邊緣處打一孔，再展開。孔數？",
+    "o": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "a": 1,
+    "e": "兩層各一孔。"
+  },
+  {
+    "q": "圖中黑格順時針旋轉90度後，黑格位置為何？",
+    "o": [
+      "右上、右中、中央",
+      "左上、上中、中央",
+      "右上、中央、下中",
+      "左下、左中、中央"
+    ],
+    "a": 0,
+    "e": "左上→右上，上中→右中，中央不變。",
+    "visual": "cells"
+  },
+  {
+    "q": "所有甲都是乙，沒有乙是丙。必然成立的是？",
+    "o": [
+      "所有丙是甲",
+      "部分甲是丙",
+      "沒有甲是丙",
+      "所有乙是甲"
+    ],
+    "a": 2,
+    "e": "甲包含於乙，而乙與丙互斥。"
+  },
+  {
+    "q": "依差值依序增加2的規則：4、7、12、19、28、？",
+    "o": [
+      "37",
+      "38",
+      "39",
+      "41"
+    ],
+    "a": 2,
+    "e": "差值3、5、7、9、11。"
+  },
+  {
+    "q": "若P則Q；若Q則R；已知R不成立。必然？",
+    "o": [
+      "P不成立",
+      "P成立",
+      "Q成立",
+      "無法判斷P"
+    ],
+    "a": 0,
+    "e": "逆否推理。"
+  },
+  {
+    "q": "四人A、B、C、D排成一列。B緊接A之後，D在C之前，C在B之前。順序？",
+    "o": [
+      "ABDC",
+      "DCAB",
+      "CDAB",
+      "DACB"
+    ],
+    "a": 1,
+    "e": "D<C<A<B（C在B前且AB相鄰）。"
+  },
+  {
+    "q": "每列第三格為前兩格數值相加。第一列2、5、7；第二列4、6、10；第三列7、8、？",
+    "o": [
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "a": 2,
+    "e": "7+8=15。"
+  },
+  {
+    "q": "只有一人說真話。甲說「乙說真話」，乙說「甲說真話」，丙說「甲與乙都說假話」。誰說真話？",
+    "o": [
+      "甲",
+      "乙",
+      "丙",
+      "無解"
+    ],
+    "a": 2,
+    "e": "甲乙真假相同，唯一真話只能是丙。"
+  },
+  {
+    "q": "規則：每步將首字母移至末尾，再將新首字母與末字母交換。ABCD經一步？",
+    "o": [
+      "BCDA",
+      "ACDB",
+      "DCBA",
+      "BACD"
+    ],
+    "a": 1,
+    "e": "ABCD→BCDA→ACDB。"
+  },
+  {
+    "q": "三盒各裝紅、藍或綠球一顆，顏色互異。甲不是紅，乙不是藍，丙是綠。甲是？",
+    "o": [
+      "紅",
+      "藍",
+      "綠",
+      "不能確定"
+    ],
+    "a": 1,
+    "e": "丙綠，甲不能紅，所以甲藍。"
+  },
+  {
+    "q": "若機器故障則警報響；警報也可能因測試而響。已知警報響，何者必然？",
+    "o": [
+      "機器故障",
+      "正在測試",
+      "機器沒有故障",
+      "以上皆非必然"
+    ],
+    "a": 3,
+    "e": "肯定後件不能推出前件。"
+  },
+  {
+    "q": "按規則每列第三格為前兩格共有的符號。第一列○△、△□、△；第二列□☆、○☆、☆；第三列○□☆、△□☆、？",
+    "o": [
+      "○☆",
+      "□☆",
+      "△□",
+      "○△"
+    ],
+    "a": 1,
+    "e": "交集為□☆。"
+  },
+  {
+    "q": "剛才數字的倒序為？",
+    "o": [
+      "4927",
+      "4972",
+      "4297",
+      "9724"
+    ],
+    "a": 0,
+    "e": "7294倒序4927。",
+    "stim": "7 2 9 4"
+  },
+  {
+    "q": "第三個詞是？",
+    "o": [
+      "木",
+      "星",
+      "河",
+      "石"
+    ],
+    "a": 2,
+    "e": "第三個是河。",
+    "stim": "藍　木　河　星　石"
+  },
+  {
+    "q": "由小到大排列為？",
+    "o": [
+      "13568",
+      "13658",
+      "15368",
+      "13586"
+    ],
+    "a": 0,
+    "e": "排序為13568。",
+    "stim": "6 1 8 3 5"
+  },
+  {
+    "q": "依原順序只取字母？",
+    "o": [
+      "KRM",
+      "MKR",
+      "RMK",
+      "KMR"
+    ],
+    "a": 3,
+    "e": "字母依序KMR。",
+    "stim": "K 4 M 8 R 2"
+  },
+  {
+    "q": "第二與第四個數字相加？",
+    "o": [
+      "9",
+      "10",
+      "11",
+      "13"
+    ],
+    "a": 2,
+    "e": "4+7=11。",
+    "stim": "9 4 2 7 6"
+  },
+  {
+    "q": "倒數第二個詞？",
+    "o": [
+      "月",
+      "林",
+      "船",
+      "雨"
+    ],
+    "a": 1,
+    "e": "倒數第二為林。",
+    "stim": "山　雨　船　月　林　火"
+  },
+  {
+    "q": "找出與目標完全相同的字串：K7M2R9",
+    "o": [
+      "K7N2R9",
+      "K7M2R9",
+      "K7M2P9",
+      "K7MZ R9"
+    ],
+    "a": 1,
+    "e": "逐字比對。"
+  },
+  {
+    "q": "找出與目標完全相同的符號：○△□☆△",
+    "o": [
+      "○△□☆△",
+      "○△☆□△",
+      "○□△☆△",
+      "○△□△☆"
+    ],
+    "a": 0,
+    "e": "順序完全一致。"
+  },
+  {
+    "q": "下列哪組含有兩個完全相同的字串？",
+    "o": [
+      "B8D6 / B8O6",
+      "P3Q9 / P3Q8",
+      "M2N7 / M2N7",
+      "R5S4 / R5S7"
+    ],
+    "a": 2,
+    "e": "第三組完全相同。"
+  },
+  {
+    "q": "字串 8B88B8BB8 中有幾個 B？",
+    "o": [
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "a": 1,
+    "e": "B出現在第2、5、7、8位。"
+  },
+  {
+    "q": "商品先漲價20%，再降價20%，最後價格是原價的？",
+    "o": [
+      "96%",
+      "100%",
+      "104%",
+      "80%"
+    ],
+    "a": 0,
+    "e": "1.2×0.8=0.96。"
+  },
+  {
+    "q": "甲單獨完成工作需6小時，乙需3小時。合作需多久？",
+    "o": [
+      "1小時",
+      "1.5小時",
+      "2小時",
+      "4.5小時"
+    ],
+    "a": 2,
+    "e": "1/(1/6+1/3)=2。"
+  },
+  {
+    "q": "袋中3紅2藍，不放回抽兩球，皆紅的機率？",
+    "o": [
+      "1/5",
+      "3/10",
+      "2/5",
+      "9/25"
+    ],
+    "a": 1,
+    "e": "3/5×2/4=3/10。"
+  },
+  {
+    "q": "兩數和為42，差為8，較大數為？",
+    "o": [
+      "17",
+      "21",
+      "24",
+      "25"
+    ],
+    "a": 3,
+    "e": "(42+8)/2=25。"
+  },
+  {
+    "q": "固定預算可買12件A或18件B。買4件A後，剩餘預算可買幾件B？",
+    "o": [
+      "8",
+      "10",
+      "12",
+      "14"
+    ],
+    "a": 2,
+    "e": "剩2/3預算，可買12件B。"
+  },
+  {
+    "q": "一個正整數除以5餘2，除以7餘3。最小的正整數是？",
+    "o": [
+      "12",
+      "17",
+      "22",
+      "31"
+    ],
+    "a": 1,
+    "e": "17符合兩條件且更小者皆不符合。"
+  }
+];const groups=[['語文理解',6,15],['視覺空間',8,20],['流體推理',10,25],['工作記憶',6,15],['處理速度',4,10],['數量推理',6,15]];const app=document.querySelector('#app');let person={},answers=[],i=0,start=0,shown=0,timer,finished=false,report;const exposed=new Set();let draft=null;let changes=Array(40).fill(0);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function home(){app.innerHTML=`<small>COGNITIVE ASSESSMENT / V1.4</small><p class="muted">本版自動提供假設模型標準分數，非正式IQ或人口排名。</p><h1>成人綜合認知能力測驗</h1><p>40題 · 六個能力領域 · 建議60分鐘</p><p>本測驗為非標準化自編測驗，不提供正式IQ或診斷。請獨立作答，不使用計算機、筆記、搜尋或AI。可返回上一題並修改答案；最後一題後須確認才提交。記憶題返回時不會重播刺激。修改答案的時間會累計，速度結果僅供參考。記憶題刺激呈現6秒；速度題記錄作答秒數，正確率與速度分開報告。全程不強制限時。</p><form id="intro"><label>姓名（必填）<br><input id="nm" required maxlength="80" autocomplete="off"></label><label>年齡區間<br><select id="age" required><option value="">請選擇</option>${['18–24','25–34','35–44','45–54','55–64','65以上'].map(x=>`<option>${x}</option>`).join('')}</select></label><label>教育程度（選填）<br><select id="edu"><option value="">不提供</option><option>高中職以下</option><option>專科／大學</option><option>研究所以上</option></select></label><p>資料用途：供邀請者比較本次測驗表現。姓名、年齡區間、教育程度、答案、分數與時間會包含在匯出檔。完成後將自動嘗試上傳至邀請者的私人 Google 試算表。管理者：${esc(CONFIG.owner)}；聯絡與刪除申請：${esc(CONFIG.contact)}；保存期限：${esc(CONFIG.retention)}。用途僅限本次測驗及群體統計。可在提交前退出，不上傳資料。可隨時關閉網頁退出。</p><label><input type="checkbox" required id="consent"> 我已年滿18歲，理解上述用途並同意記名作答及提交後自動上傳結果。</label><button>開始測驗</button></form>`;document.querySelector('#intro').onsubmit=e=>{e.preventDefault();person={name:document.querySelector('#nm').value.trim(),age:document.querySelector('#age').value,education:document.querySelector('#edu').value,consent:true,consentVersion:"1.4",submissionId:crypto.randomUUID(),consentAt:new Date().toISOString()};if(!person.name)return;start=performance.now();next()}}function group(n){let k=0;for(const g of groups){k+=g[1];if(n<k)return g[0]}}function next(){clearTimeout(timer);if(i===bank.length){confirmFinish();return}let q=bank[i];draft=answers[i]?.answer??null;app.innerHTML=`<small>${group(i)} · 第 ${i+1} / 40 題</small><progress max="40" value="${answers.filter(Boolean).length}"></progress><div id="question"></div>`;if(q.stim&&!exposed.has(i)){exposed.add(i);document.querySelector('#question').innerHTML='<h2>請記住以下內容（6秒）</h2><pre>'+esc(q.stim)+'</pre>';timer=setTimeout(()=>{if(!finished)show()},6000)}else show()}
+function show(){let q=bank[i];let visual=q.visual==='net'?'<pre>  A\nB C D E\n  F</pre>':q.visual==='cells'?'<pre>■ ■ □\n□ ■ □\n□ □ □</pre>':'';document.querySelector('#question').innerHTML=`<h2>${esc(q.q)}</h2>${visual}${q.o.map((x,j)=>`<button class="option ${draft===j?'selected':''}" data-a="${j}" aria-pressed="${draft===j}">${'ABCD'[j]}. ${esc(x)}</button>`).join('')}<button id="skip">清除選項／略過</button><p id="status" aria-live="polite"></p><div class="nav"><button id="prev" ${i===0?'disabled':''}>上一題</button><button id="forward">${i===39?'檢查並提交':'下一題'}</button></div>`;shown=performance.now();function refresh(){document.querySelectorAll('[data-a]').forEach(b=>{let selected=+b.dataset.a===draft;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))});document.querySelector('#status').textContent=draft===null?'尚未選答（可略過）':'目前選擇：'+ 'ABCD'[draft]}document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(draft!==+b.dataset.a && draft!==null)changes[i]++;draft=+b.dataset.a;refresh()});document.querySelector('#skip').onclick=()=>{if(draft!==null)changes[i]++;draft=null;refresh()};document.querySelector('#prev').onclick=()=>navigate(-1);document.querySelector('#forward').onclick=()=>navigate(1);refresh()}
+function navigate(delta){let old=answers[i];answers[i]={number:i+1,changes:changes[i],answer:draft,correct:draft===bank[i].a,seconds:Math.round(((old?.seconds??0)+(performance.now()-shown)/1000)*10)/10};i+=delta;next()}
+function confirmFinish(){let missing=answers.filter(x=>x.answer===null).length;app.innerHTML=`<h1>確認提交</h1><p>已選答 ${40-missing} 題，略過 ${missing} 題。提交後不可修改。</p><button id="back">返回第40題</button><button id="submit">確認提交並查看成績</button>`;document.querySelector('#back').onclick=()=>{i=39;next()};document.querySelector('#submit').onclick=()=>{if(!finished)result()}}
+function iqPercent(iq){let z=(iq-100)/15;let x=Math.abs(z);let t=1/(1+0.2316419*x);let tail=Math.exp(-x*x/2)/Math.sqrt(2*Math.PI)*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return 100*(z===0?0.5:z>0?1-tail:tail)}const provisionalMean=60,provisionalSD=15;function standardize(raw){const z=(raw-provisionalMean)/provisionalSD;const score=100+15*z;return {score,modelPercentile:iqPercent(score),referenceMean:provisionalMean,referenceSD:provisionalSD,validated:false,method:'hypothetical-normal-v1'}}function setupIQ(){const svg=document.querySelector('#iqCurve'),v=report.standardized.score;const x=q=>20+(q-40)*2.5,y=q=>115-90*Math.exp(-0.5*((q-100)/15)**2);svg.innerHTML=`<polyline points="${Array.from({length:121},(_,i)=>`${x(40+i)},${y(40+i)}`).join(' ')}" fill="none" stroke="#537c99" stroke-width="2"/><line x1="20" y1="115" x2="320" y2="115" stroke="#aaa"/>${[55,70,85,100,115,130,145].map(q=>`<text x="${x(q)}" y="135" text-anchor="middle" font-size="10">${q}</text>`).join('')}<line x1="${x(v)}" x2="${x(v)}" y1="${y(v)}" y2="115" stroke="#a35e35" stroke-width="2"/>`;}function result(){finished=true;let offset=0;const domains=groups.map(([name,n,w])=>{let rows=answers.slice(offset,offset+n);offset+=n;let correct=rows.filter(x=>x.correct).length;return {name,correct,total:n,percent:Math.round(correct/n*100),points:correct/n*w,seconds:Math.round(rows.reduce((s,x)=>s+x.seconds,0)*10)/10}});report={version:'1.4',...person,completedAt:new Date().toISOString(),totalSeconds:Math.round((performance.now()-start)/1000),score:answers.filter(x=>x.correct).length*2.5,domains,answers};report.standardized=standardize(report.score);let point=(v,j)=>[180+v*1.05*Math.sin(j*Math.PI/3),145-v*1.05*Math.cos(j*Math.PI/3)].join(',');let radar=`<svg viewBox="0 0 360 290" role="img" aria-label="各領域答對率雷達圖">${[25,50,75,100].map(v=>`<polygon points="${groups.map((_,j)=>point(v,j)).join(' ')}" fill="none" stroke="#b8c6cf"/>`).join('')}<polygon points="${domains.map((d,j)=>point(d.percent,j)).join(' ')}" fill="#6897b5" fill-opacity=".3" stroke="#234e69" stroke-width="2"/>${groups.map((g,j)=>{let [x,y]=point(123,j).split(',');return `<text x="${x}" y="${+y+4}" font-size="11" text-anchor="middle">${g[0]}</text>`}).join('')}</svg>`;app.innerHTML=`<h1>測驗結果</h1><p>${esc(person.name)} · V1.4</p><h2>${report.score} / 100 分</h2><p>答對 ${report.score/2.5} / 40 題；總時間 ${Math.floor(report.totalSeconds/60)} 分 ${report.totalSeconds%60} 秒</p>${radar}<table><tr><th>領域</th><th>答對</th><th>答對率</th><th>作答秒數</th></tr>${domains.map(d=>`<tr><td>${d.name}</td><td>${d.correct}/${d.total}</td><td>${d.percent}%</td><td>${d.seconds}</td></tr>`).join('')}</table><p>本次答對率最高：${domains.filter(d=>d.percent===Math.max(...domains.map(x=>x.percent))).map(d=>d.name).join('、')}。最低：${domains.filter(d=>d.percent===Math.min(...domains.map(x=>x.percent))).map(d=>d.name).join('、')}。各領域難度未等化，不能據此診斷能力強弱。速度秒數受裝置與環境影響，未納入速度加權；記憶題秒數不含刺激呈現。</p><section style="margin:24px 0;padding:18px;border:1px solid #b8c6cf;border-radius:12px"><h2>試算標準分數：${report.standardized.score.toFixed(1)}</h2><p>假設模型百分位：${report.standardized.modelPercentile.toFixed(2)}%</p><p><strong>非正式IQ，非實際人口排名。</strong> 暫定原始分數平均60、標準差15（未經實測），換算至平均100、標準差15的量尺。公式：100 + 15 × (原始分數 − 60) / 15。此模型僅供試算，不代表智力程度。</p><svg id="iqCurve" viewBox="0 0 340 155" role="img" aria-label="理論 IQ 常態分布"></svg><table><tr><th>參考量尺分數</th><th>理論百分位 PR</th></tr>${[70,85,100,115,120,125,130,145].map(v=>`<tr><td>${v}</td><td>${iqPercent(v).toFixed(1)}</td></tr>`).join('')}</table><p>參考：<a href="https://www.universaliqtest.com/zh-CHT/articles/iq-score-percentiles-explained" target="_blank" rel="noopener noreferrer">Universal IQ Test 智商百分位計算機與分數對照表</a>。理論比例並非實測人口排名；試算分數、假設參數及百分位均納入成績匯出。</p></section><p>匯出檔包含姓名與逐題紀錄，請僅交給你同意的收件者。</p><button id="json">匯出完整成績 JSON</button><button onclick="window.print()">列印／儲存PDF</button><button id="review">顯示答案與解析</button><section><h2>成績上傳</h2><p id="uploadStatus" role="status"></p><button id="retry">重新上傳／查看收件回執</button></section><div id="details"></div>`;setupIQ();document.querySelector("#retry").onclick=upload;upload();document.querySelector('#json').onclick=()=>{let url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=url;a.download='cognitive-result-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};document.querySelector('#review').onclick=()=>{document.querySelector('#details').innerHTML=bank.map((q,j)=>`<p><b>${j+1}. ${esc(q.q)}</b><br>你的答案：${answers[j].answer===null?'略過':esc(q.o[answers[j].answer])}；正解：${esc(q.o[q.a])}<br>${esc(q.e)}</p>`).join('')}}function upload(){const status=document.querySelector('#uploadStatus');if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(CONFIG.endpoint)||[CONFIG.owner,CONFIG.contact,CONFIG.retention].some(x=>!x||x==='尚未設定')){status.textContent='尚未完成部署，沒有上傳。請匯出 JSON。';return}const f=document.createElement('form');f.method='POST';f.action=CONFIG.endpoint;f.target='_blank';const a=document.createElement('input');a.type='hidden';a.name='payload';a.value=JSON.stringify(report);f.append(a);document.body.append(f);f.submit();f.remove();status.textContent='已嘗試送出；請查看新分頁的收件回執，若未開啟請按重新上傳。同一編號不重複收件。';}home();</script></html>
